@@ -1,3 +1,4 @@
+
 'use server';
 
 import { revalidatePath } from 'next/cache';
@@ -107,7 +108,24 @@ export async function getPlaces(searchTerm?: string) {
   const { data, error } = await query;
 
   if (error) {
-    console.error('Error fetching places:', error);
+    let logMessage = 'Error fetching places from Supabase.';
+    // Attempt to extract known properties from PostgrestError
+    if (typeof error === 'object' && error !== null) {
+      const errObj = error as any; // Use 'any' for simpler property access
+      if (errObj.message) {
+        logMessage += ` Message: ${errObj.message}.`;
+      }
+      if (errObj.details) {
+        logMessage += ` Details: ${errObj.details}.`;
+      }
+      if (errObj.hint) {
+        logMessage += ` Hint: ${errObj.hint}.`;
+      }
+      if (errObj.code) {
+        logMessage += ` Code: ${errObj.code}.`;
+      }
+    }
+    console.error(logMessage, 'Raw error object for debugging:', error);
     return [];
   }
   
