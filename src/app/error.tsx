@@ -19,12 +19,12 @@ export default function Error({
   return (
     <div className="flex flex-col items-center justify-center min-h-[calc(100vh-200px)] text-center p-4">
       <AlertTriangle className="h-16 w-16 text-destructive mb-4" />
-      <h2 className="text-3xl font-headline font-bold mb-2">Oops! Something went wrong.</h2>
+      <h2 className="text-3xl font-headline font-bold mb-2">Ôi! Có lỗi xảy ra.</h2>
       <p className="text-lg text-muted-foreground mb-6">
-        We encountered an error trying to load this page. Please try again.
+        Chúng tôi đã gặp lỗi khi cố gắng tải trang này. Vui lòng thử lại.
       </p>
       <p className="text-sm text-muted-foreground mb-6">
-        Error: {error.message}
+        Lỗi: {error.message}
       </p>
       <Button
         onClick={
@@ -34,7 +34,7 @@ export default function Error({
         variant="default"
         size="lg"
       >
-        Try Again
+        Thử Lại
       </Button>
     </div>
   );

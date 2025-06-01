@@ -9,19 +9,19 @@ import { ThumbsUp, Loader2 } from 'lucide-react';
 interface ReportButtonProps {
   placeId: string;
   initialReportCount: number;
-  onReportSuccess: () => void; // Callback to update UI
+  onReportSuccess: () => void; 
 }
 
 export function ReportButton({ placeId, initialReportCount, onReportSuccess }: ReportButtonProps) {
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
-  const [reported, setReported] = useState(false); // Simple client-side state to prevent multiple clicks visually
+  const [reported, setReported] = useState(false); 
 
   const handleReport = async () => {
     if (reported) {
       toast({
-        title: 'Already Reported',
-        description: 'You have already reported this place during this session.',
+        title: 'Đã Báo Cáo Rồi',
+        description: 'Bạn đã báo cáo địa điểm này trong phiên làm việc này.',
       });
       return;
     }
@@ -30,15 +30,15 @@ export function ReportButton({ placeId, initialReportCount, onReportSuccess }: R
       const result = await reportPlaceAction(placeId);
       if (result.success) {
         toast({
-          title: 'Reported!',
-          description: 'Thanks for confirming this tip spot.',
+          title: 'Đã Báo Cáo!',
+          description: 'Cảm ơn bạn đã xác nhận điểm boa này.',
         });
         setReported(true);
-        onReportSuccess(); // Trigger UI update
+        onReportSuccess(); 
       } else {
         toast({
-          title: 'Error',
-          description: result.message || 'Failed to report place.',
+          title: 'Lỗi',
+          description: result.message || 'Không thể báo cáo địa điểm.',
           variant: 'destructive',
         });
       }
@@ -58,7 +58,7 @@ export function ReportButton({ placeId, initialReportCount, onReportSuccess }: R
       ) : (
         <ThumbsUp className={`mr-2 h-4 w-4 ${reported ? 'text-primary' : 'text-muted-foreground group-hover:text-accent-foreground'}`} />
       )}
-      {reported ? 'Confirmed!' : 'Confirm Tip Spot'}
+      {reported ? 'Đã Xác Nhận!' : 'Xác Nhận Điểm Boa'}
     </Button>
   );
 }

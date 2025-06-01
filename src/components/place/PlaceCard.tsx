@@ -29,7 +29,7 @@ export function PlaceCard({ place: initialPlace }: PlaceCardProps) {
           {place.has_tip && (
             <Badge variant="default" className="bg-primary text-primary-foreground flex items-center">
               <DollarSign className="h-4 w-4 mr-1" />
-              Tips Here
+              Có Boa Ở Đây
             </Badge>
           )}
         </div>
@@ -40,14 +40,14 @@ export function PlaceCard({ place: initialPlace }: PlaceCardProps) {
       </CardHeader>
       <CardContent className="space-y-3">
         <div>
-          <h4 className="text-xs font-semibold text-muted-foreground uppercase mb-1">Location Details</h4>
+          <h4 className="text-xs font-semibold text-muted-foreground uppercase mb-1">Chi Tiết Vị Trí</h4>
           <p className="text-sm break-all">{place.location}</p>
         </div>
         {place.note && (
           <div>
             <h4 className="text-xs font-semibold text-muted-foreground uppercase mb-1 flex items-center">
               <FileText className="h-4 w-4 mr-2 flex-shrink-0" />
-              Notes
+              Ghi Chú
             </h4>
             <p className="text-sm italic bg-secondary/50 p-2 rounded-md">{place.note}</p>
           </div>
@@ -55,7 +55,7 @@ export function PlaceCard({ place: initialPlace }: PlaceCardProps) {
         <div className="flex items-center text-sm text-foreground pt-2">
           <Users className="h-4 w-4 mr-2 text-accent flex-shrink-0" />
           <span>
-            <span className="font-semibold">{place.report_count || 0}</span> driver(s) confirmed this tip spot.
+            <span className="font-semibold">{place.report_count || 0}</span> tài xế đã xác nhận điểm boa này.
           </span>
         </div>
       </CardContent>

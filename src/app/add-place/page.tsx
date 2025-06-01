@@ -6,9 +6,9 @@ export default function AddPlacePage() {
     <div className="w-full">
       <Card className="w-full max-w-3xl mx-auto">
         <CardHeader>
-          <CardTitle className="text-2xl font-headline">Add a New Tip Spot</CardTitle>
+          <CardTitle className="text-2xl font-headline">Thêm Điểm Boa Mới</CardTitle>
           <CardDescription>
-            Help fellow drivers by adding new places where tips are common. Fill out the details below.
+            Giúp các tài xế khác bằng cách thêm các địa điểm mới thường có tiền boa. Điền thông tin chi tiết dưới đây.
           </CardDescription>
         </CardHeader>
         <CardContent>

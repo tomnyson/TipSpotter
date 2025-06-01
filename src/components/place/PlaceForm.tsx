@@ -18,14 +18,14 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 import { addPlaceAction } from '@/lib/actions';
-import { useRouter } from 'next/navigation'; // Corrected import for App Router
-import { useState, useTransition } from 'react'; // Added useTransition
+import { useRouter } from 'next/navigation'; 
+import { useState, useTransition } from 'react'; 
 import { Loader2 } from 'lucide-react';
 
 const placeFormSchema = z.object({
-  name: z.string().min(3, 'Name must be at least 3 characters long.'),
-  address: z.string().min(5, 'Address must be at least 5 characters long.'),
-  location: z.string().min(5, 'Location must be at least 5 characters (e.g. Maps link or coordinates).'),
+  name: z.string().min(3, 'Tên phải dài ít nhất 3 ký tự.'),
+  address: z.string().min(5, 'Địa chỉ phải dài ít nhất 5 ký tự.'),
+  location: z.string().min(5, 'Vị trí phải dài ít nhất 5 ký tự (ví dụ: liên kết Google Maps hoặc tọa độ).'),
   note: z.string().optional(),
   has_tip: z.boolean().default(false),
 });
@@ -44,8 +44,7 @@ export function PlaceForm() {
   const { toast } = useToast();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-   const [formError, setFormError] = useState<string | null>(null);
-
+  const [formError, setFormError] = useState<string | null>(null);
 
   const form = useForm<PlaceFormValues>({
     resolver: zodResolver(placeFormSchema),
@@ -68,13 +67,13 @@ export function PlaceForm() {
       const result = await addPlaceAction(formData);
       if (result.success) {
         toast({
-          title: 'Success!',
-          description: result.message || 'Place added successfully.',
+          title: 'Thành công!',
+          description: result.message || 'Đã thêm địa điểm thành công.',
         });
         form.reset();
-        router.push('/'); // Navigate to homepage after successful submission
+        router.push('/'); 
       } else {
-        setFormError(result.message || 'An unexpected error occurred.');
+        setFormError(result.message || 'Đã xảy ra lỗi không mong muốn.');
         if (result.errors) {
           Object.entries(result.errors).forEach(([fieldName, errors]) => {
             if (errors && errors.length > 0) {
@@ -83,8 +82,8 @@ export function PlaceForm() {
           });
         }
         toast({
-          title: 'Error',
-          description: result.message || 'Failed to add place.',
+          title: 'Lỗi',
+          description: result.message || 'Không thể thêm địa điểm.',
           variant: 'destructive',
         });
       }
@@ -99,11 +98,11 @@ export function PlaceForm() {
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Place Name</FormLabel>
+              <FormLabel>Tên Địa Điểm</FormLabel>
               <FormControl>
-                <Input placeholder="e.g., Cafe Delight" {...field} />
+                <Input placeholder="ví dụ: Cafe An Vui" {...field} />
               </FormControl>
-              <FormDescription>The name of the establishment.</FormDescription>
+              <FormDescription>Tên của cơ sở.</FormDescription>
               <FormMessage />
             </FormItem>
           )}
@@ -113,11 +112,11 @@ export function PlaceForm() {
           name="address"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Address</FormLabel>
+              <FormLabel>Địa Chỉ</FormLabel>
               <FormControl>
-                <Input placeholder="e.g., 123 Main St, Anytown" {...field} />
+                <Input placeholder="ví dụ: 123 Đường Chính, Thành phố Bất Kỳ" {...field} />
               </FormControl>
-              <FormDescription>The physical address of the place.</FormDescription>
+              <FormDescription>Địa chỉ thực tế của địa điểm.</FormDescription>
               <FormMessage />
             </FormItem>
           )}
@@ -127,11 +126,11 @@ export function PlaceForm() {
           name="location"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Location (Google Maps Link or Coordinates)</FormLabel>
+              <FormLabel>Vị Trí (Liên kết Google Maps hoặc Tọa độ)</FormLabel>
               <FormControl>
-                <Input placeholder="e.g., https://maps.app.goo.gl/..." {...field} />
+                <Input placeholder="ví dụ: https://maps.app.goo.gl/..." {...field} />
               </FormControl>
-              <FormDescription>A Google Maps link or latitude,longitude coordinates.</FormDescription>
+              <FormDescription>Một liên kết Google Maps hoặc tọa độ vĩ độ,kinh độ.</FormDescription>
               <FormMessage />
             </FormItem>
           )}
@@ -141,11 +140,11 @@ export function PlaceForm() {
           name="note"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Notes (Optional)</FormLabel>
+              <FormLabel>Ghi Chú (Không bắt buộc)</FormLabel>
               <FormControl>
-                <Textarea placeholder="e.g., Tip is usually given in cash." className="resize-y" {...field} />
+                <Textarea placeholder="ví dụ: Tiền boa thường được đưa bằng tiền mặt." className="resize-y" {...field} />
               </FormControl>
-              <FormDescription>Any additional notes about this place.</FormDescription>
+              <FormDescription>Bất kỳ ghi chú bổ sung nào về địa điểm này.</FormDescription>
               <FormMessage />
             </FormItem>
           )}
@@ -159,8 +158,8 @@ export function PlaceForm() {
                 <Checkbox checked={field.value} onCheckedChange={field.onChange} />
               </FormControl>
               <div className="space-y-1 leading-none">
-                <FormLabel>This place has tips</FormLabel>
-                <FormDescription>Check this box if this place is known to provide tips.</FormDescription>
+                <FormLabel>Địa điểm này có tiền boa</FormLabel>
+                <FormDescription>Đánh dấu vào ô này nếu địa điểm này được biết là có tiền boa.</FormDescription>
               </div>
             </FormItem>
           )}
@@ -168,7 +167,7 @@ export function PlaceForm() {
         {formError && <p className="text-sm font-medium text-destructive">{formError}</p>}
         <Button type="submit" disabled={isPending} className="w-full sm:w-auto">
           {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          Add Place
+          Thêm Địa Điểm
         </Button>
       </form>
     </Form>

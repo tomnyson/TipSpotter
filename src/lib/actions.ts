@@ -3,14 +3,14 @@
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { createClient } from '@/lib/supabase/server'; // Using server client for actions
+import { createClient } from '@/lib/supabase/server'; 
 import type { PlaceInsert } from './types';
 import { headers } from 'next/headers';
 
 const placeSchema = z.object({
-  name: z.string().min(3, 'Name must be at least 3 characters'),
-  address: z.string().min(5, 'Address must be at least 5 characters'),
-  location: z.string().min(5, 'Location must be at least 5 characters (e.g. Maps link or coordinates)'),
+  name: z.string().min(3, 'Tên phải dài ít nhất 3 ký tự'),
+  address: z.string().min(5, 'Địa chỉ phải dài ít nhất 5 ký tự'),
+  location: z.string().min(5, 'Vị trí phải dài ít nhất 5 ký tự (ví dụ: liên kết Google Maps hoặc tọa độ)'),
   note: z.string().optional(),
   has_tip: z.boolean(),
 });
@@ -22,7 +22,7 @@ export async function addPlaceAction(formData: FormData) {
     name: formData.get('name'),
     address: formData.get('address'),
     location: formData.get('location'),
-    note: formData.get('note') || undefined, // Ensure optional fields are handled
+    note: formData.get('note') || undefined, 
     has_tip: formData.get('has_tip') === 'on',
   };
 
@@ -32,7 +32,7 @@ export async function addPlaceAction(formData: FormData) {
     return {
       success: false,
       errors: validationResult.error.flatten().fieldErrors,
-      message: 'Validation failed. Please check your input.',
+      message: 'Xác thực không thành công. Vui lòng kiểm tra lại thông tin bạn nhập.',
     };
   }
 
@@ -48,7 +48,7 @@ export async function addPlaceAction(formData: FormData) {
     console.error('Supabase error adding place:', error);
     return {
       success: false,
-      message: error.message || 'Failed to add place. Please try again.',
+      message: error.message || 'Không thể thêm địa điểm. Vui lòng thử lại.',
       errors: {},
     };
   }
@@ -57,7 +57,7 @@ export async function addPlaceAction(formData: FormData) {
   revalidatePath('/add-place'); 
   return {
     success: true,
-    message: 'Place added successfully!',
+    message: 'Đã thêm địa điểm thành công!',
     data,
     errors: {},
   };
@@ -66,9 +66,7 @@ export async function addPlaceAction(formData: FormData) {
 export async function reportPlaceAction(placeId: string) {
   const supabase = createClient();
   const headersList = headers();
-  // Attempt to get IP address, acknowledging limitations
   const ip_address = headersList.get('x-forwarded-for')?.split(',')[0].trim() || headersList.get('remote-addr') || undefined;
-
 
   const { data, error } = await supabase
     .from('reports')
@@ -80,16 +78,16 @@ export async function reportPlaceAction(placeId: string) {
     console.error('Supabase error reporting place:', error);
     return {
       success: false,
-      message: error.message || 'Failed to report place. Please try again.',
+      message: error.message || 'Không thể báo cáo địa điểm. Vui lòng thử lại.',
     };
   }
 
-  revalidatePath('/'); // Revalidate homepage to show updated report counts
-  revalidatePath(`/places/${placeId}`); // If a detail page exists
+  revalidatePath('/'); 
+  revalidatePath(`/places/${placeId}`); 
 
   return {
     success: true,
-    message: 'Place reported successfully!',
+    message: 'Đã báo cáo địa điểm thành công!',
     data,
   };
 }
@@ -109,9 +107,8 @@ export async function getPlaces(searchTerm?: string) {
 
   if (error) {
     let logMessage = 'Error fetching places from Supabase.';
-    // Attempt to extract known properties from PostgrestError
     if (typeof error === 'object' && error !== null) {
-      const errObj = error as any; // Use 'any' for simpler property access
+      const errObj = error as any; 
       if (errObj.message) {
         logMessage += ` Message: ${errObj.message}.`;
       }
@@ -129,7 +126,6 @@ export async function getPlaces(searchTerm?: string) {
     return [];
   }
   
-  // Supabase returns count as an array [{count: N}], so we need to flatten it.
   return data.map(place => ({
     ...place,
     report_count: Array.isArray(place.report_count) ? place.report_count[0]?.count || 0 : 0,

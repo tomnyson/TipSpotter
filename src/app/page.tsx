@@ -13,11 +13,11 @@ async function PlacesList({ query }: { query?: string }) {
   if (places.length === 0) {
     return (
       <div className="text-center py-10">
-        <p className="text-xl text-muted-foreground mb-4">No tip spots found.</p>
-        {query && <p className="text-md text-muted-foreground mb-6">Try adjusting your search or add a new spot!</p>}
-        {!query && <p className="text-md text-muted-foreground mb-6">Be the first to add a tip spot!</p>}
+        <p className="text-xl text-muted-foreground mb-4">Không tìm thấy điểm boa nào.</p>
+        {query && <p className="text-md text-muted-foreground mb-6">Hãy thử điều chỉnh tìm kiếm của bạn hoặc thêm một điểm mới!</p>}
+        {!query && <p className="text-md text-muted-foreground mb-6">Hãy là người đầu tiên thêm một điểm boa!</p>}
         <Button asChild>
-          <Link href="/add-place">Add a New Place</Link>
+          <Link href="/add-place">Thêm Địa Điểm Mới</Link>
         </Button>
       </div>
     );
@@ -74,15 +74,15 @@ export default function HomePage({
     <div className="space-y-8">
       <div className="text-center">
         <h1 className="text-3xl sm:text-4xl font-headline font-bold text-primary mb-2">
-          Welcome to TipSpotter!
+          Chào mừng đến với TipSpotter!
         </h1>
         <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-          Find and verify places that offer tips. Search by name or area to get started.
+          Tìm và xác minh những nơi có tiền boa. Tìm kiếm theo tên hoặc khu vực để bắt đầu.
         </p>
       </div>
       
       <div className="max-w-xl mx-auto">
-        <SearchInput placeholder="Search by name or address..." />
+        <SearchInput placeholder="Tìm theo tên hoặc địa chỉ..." />
       </div>
 
       <Suspense fallback={<PlacesSkeleton />}>

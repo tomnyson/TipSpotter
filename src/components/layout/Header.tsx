@@ -13,14 +13,14 @@ export default function Header() {
           <Button variant="ghost" asChild>
             <Link href="/" className="flex items-center">
               <Home className="h-4 w-4 sm:mr-2" />
-              <span className="hidden sm:inline">Home</span>
+              <span className="hidden sm:inline">Trang chủ</span>
             </Link>
           </Button>
           <Button variant="default" asChild>
             <Link href="/add-place" className="flex items-center">
               <PlusCircle className="h-4 w-4 sm:mr-2" />
-               <span className="hidden sm:inline">Add Place</span>
-               <span className="sm:hidden">Add</span>
+               <span className="hidden sm:inline">Thêm Địa Điểm</span>
+               <span className="sm:hidden">Thêm</span>
             </Link>
           </Button>
         </nav>

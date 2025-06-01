@@ -6,7 +6,7 @@ import { Providers } from '@/components/Providers'; // Added Providers import
 
 export const metadata: Metadata = {
   title: 'TipSpotter',
-  description: 'Find and verify places with tips for drivers.',
+  description: 'Tìm và xác minh các địa điểm có tiền boa cho tài xế.',
 };
 
 export default function RootLayout({
@@ -15,7 +15,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="vi" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
