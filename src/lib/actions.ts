@@ -68,7 +68,7 @@ export async function reportPlaceAction(placeId: string) {
   const ip_address = headersList.get('x-forwarded-for')?.split(',')[0].trim() || headersList.get('remote-addr') || undefined;
 
   const { data, error } = await supabase
-    .from('reports')
+    .from('reports') // Corrected table name from 'place_reports' to 'reports'
     .insert([{ place_id: placeId, ip_address }])
     .select()
     .single();
@@ -107,10 +107,6 @@ export async function reportPlaceAction(placeId: string) {
 
 export async function getPlaces(searchTerm?: string) {
   const supabase = createClient();
-  // Use the explicit hint from the PGRST201 error.
-  // It seems Supabase is referring to the relationship as 'place_reports'
-  // and suggests using 'place_reports!place_reports_place_id_fkey' for disambiguation.
-  // We also need to ensure we're getting a count and aliasing it to `report_count`.
   let query = supabase
     .from('places')
     .select('*, report_count:place_reports!place_reports_place_id_fkey(count)');
@@ -147,4 +143,3 @@ export async function getPlaces(searchTerm?: string) {
     report_count: (item.report_count as unknown as [{count: number}])?.[0]?.count || 0,
   })) || [];
 }
-

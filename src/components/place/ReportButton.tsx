@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useTransition } from 'react';
@@ -9,13 +10,13 @@ import { ThumbsUp, Loader2 } from 'lucide-react';
 interface ReportButtonProps {
   placeId: string;
   initialReportCount: number;
-  onReportSuccess: () => void; 
+  onReportSuccess: () => void;
 }
 
 export function ReportButton({ placeId, initialReportCount, onReportSuccess }: ReportButtonProps) {
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
-  const [reported, setReported] = useState(false); 
+  const [reported, setReported] = useState(false);
 
   const handleReport = async () => {
     if (reported) {
@@ -25,7 +26,7 @@ export function ReportButton({ placeId, initialReportCount, onReportSuccess }: R
       });
       return;
     }
-    
+
     startTransition(async () => {
       const result = await reportPlaceAction(placeId);
       if (result.success) {
@@ -34,7 +35,7 @@ export function ReportButton({ placeId, initialReportCount, onReportSuccess }: R
           description: 'Cảm ơn bạn đã xác nhận điểm boa này.',
         });
         setReported(true);
-        onReportSuccess(); 
+        onReportSuccess();
       } else {
         toast({
           title: 'Lỗi',
@@ -46,10 +47,10 @@ export function ReportButton({ placeId, initialReportCount, onReportSuccess }: R
   };
 
   return (
-    <Button 
-      onClick={handleReport} 
-      disabled={isPending || reported} 
-      variant="outline" 
+    <Button
+      onClick={handleReport}
+      disabled={isPending || reported}
+      variant="outline"
       size="sm"
       className="w-full transition-colors duration-300 ease-in-out group hover:bg-accent hover:text-accent-foreground"
     >
@@ -58,7 +59,8 @@ export function ReportButton({ placeId, initialReportCount, onReportSuccess }: R
       ) : (
         <ThumbsUp className={`mr-2 h-4 w-4 ${reported ? 'text-primary' : 'text-muted-foreground group-hover:text-accent-foreground'}`} />
       )}
-      {reported ? 'Đã Xác Nhận!' : 'Xác Nhận Điểm Boa'}
+      {reported ? 'Đã Xác Nhận!' : 'xác nhận boa 1 ip chỉ được xác nhận 1 lần'}
     </Button>
   );
 }
+
