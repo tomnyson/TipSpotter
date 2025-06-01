@@ -3,7 +3,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { createClient } from '@/lib/supabase/server'; 
+import { createClient } from '@/lib/supabase/server';
 import type { PlaceInsert } from './types';
 import { headers } from 'next/headers';
 
@@ -17,12 +17,12 @@ const placeSchema = z.object({
 
 export async function addPlaceAction(formData: FormData) {
   const supabase = createClient();
-  
+
   const rawFormData = {
     name: formData.get('name'),
     address: formData.get('address'),
     location: formData.get('location'),
-    note: formData.get('note') || undefined, 
+    note: formData.get('note') || undefined,
     has_tip: formData.get('has_tip') === 'on',
   };
 
@@ -54,7 +54,7 @@ export async function addPlaceAction(formData: FormData) {
   }
 
   revalidatePath('/');
-  revalidatePath('/add-place'); 
+  revalidatePath('/add-place');
   return {
     success: true,
     message: 'Đã thêm địa điểm thành công!',
@@ -82,8 +82,8 @@ export async function reportPlaceAction(placeId: string) {
     };
   }
 
-  revalidatePath('/'); 
-  revalidatePath(`/places/${placeId}`); 
+  revalidatePath('/');
+  revalidatePath(`/places/${placeId}`);
 
   return {
     success: true,
@@ -94,23 +94,22 @@ export async function reportPlaceAction(placeId: string) {
 
 export async function getPlaces(searchTerm?: string) {
   const supabase = createClient();
-  // Attempt to use an explicit foreign key constraint name.
-  // PostgreSQL typically names this constraint 'reports_place_id_fkey' by default.
+  // Try hinting the relationship using the foreign key column 'place_id' on the 'reports' table.
   let query = supabase
     .from('places')
-    .select('*, report_count:reports!reports_place_id_fkey(count)') 
+    .select('*, report_count:reports!place_id(count)')
     .order('created_at', { ascending: false });
 
   if (searchTerm) {
     query = query.or(`name.ilike.%${searchTerm}%,address.ilike.%${searchTerm}%`);
   }
-  
+
   const { data, error } = await query;
 
   if (error) {
     let logMessage = 'Error fetching places from Supabase.';
     if (typeof error === 'object' && error !== null) {
-      const errObj = error as any; 
+      const errObj = error as any;
       if (errObj.message) {
         logMessage += ` Message: ${errObj.message}.`;
       }
@@ -127,13 +126,11 @@ export async function getPlaces(searchTerm?: string) {
     console.error(logMessage, 'Raw error object for debugging:', error);
     return [];
   }
-  
+
   return data.map(place => ({
     ...place,
-    // The structure of report_count from Supabase is an array with a single object: [{ count: N }]
-    report_count: Array.isArray(place.report_count) && place.report_count.length > 0 
-                  ? place.report_count[0]?.count || 0 
+    report_count: Array.isArray(place.report_count) && place.report_count.length > 0
+                  ? place.report_count[0]?.count || 0
                   : 0,
   }));
 }
-
