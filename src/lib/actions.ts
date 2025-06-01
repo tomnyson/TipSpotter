@@ -75,7 +75,23 @@ export async function reportPlaceAction(placeId: string) {
     .single();
 
   if (error) {
-    console.error('Supabase error reporting place:', error);
+    let logMessage = 'Supabase error reporting place.';
+    if (typeof error === 'object' && error !== null) {
+      const errObj = error as any;
+      if (errObj.message) {
+        logMessage += ` Message: ${errObj.message}.`;
+      }
+      if (errObj.details) {
+        logMessage += ` Details: ${errObj.details}.`;
+      }
+      if (errObj.hint) {
+        logMessage += ` Hint: ${errObj.hint}.`;
+      }
+      if (errObj.code) {
+        logMessage += ` Code: ${errObj.code}.`;
+      }
+    }
+    console.error(logMessage, 'Raw error object for debugging:', error);
     return {
       success: false,
       message: error.message || 'Không thể báo cáo địa điểm. Vui lòng thử lại.',
@@ -83,7 +99,7 @@ export async function reportPlaceAction(placeId: string) {
   }
 
   revalidatePath('/');
-  revalidatePath(`/places/${placeId}`);
+  // Removed revalidatePath(`/places/${placeId}`); as this page doesn't exist
 
   return {
     success: true,
@@ -94,10 +110,10 @@ export async function reportPlaceAction(placeId: string) {
 
 export async function getPlaces(searchTerm?: string) {
   const supabase = createClient();
-  // Tạm thời loại bỏ report_count để chẩn đoán sự cố tải dữ liệu
+  // Temporarily removed report_count to diagnose data loading issue
   let query = supabase
     .from('places')
-    .select('*') // Đơn giản hóa select, không lấy report_count nữa
+    .select('*, report_count:reports!place_id(count)') // Attempting to use place_id for join hint
     .order('created_at', { ascending: false });
 
   if (searchTerm) {
@@ -126,8 +142,5 @@ export async function getPlaces(searchTerm?: string) {
     console.error(logMessage, 'Raw error object for debugging:', error);
     return [];
   }
-
-  // Dữ liệu trực tiếp từ bảng 'places' sẽ không có trường 'report_count' từ truy vấn này.
-  // Component PlaceCard sẽ mặc định report_count là 0 nếu nó không được định nghĩa.
-  return data; 
+  return data || [];
 }
