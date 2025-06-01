@@ -94,10 +94,10 @@ export async function reportPlaceAction(placeId: string) {
 
 export async function getPlaces(searchTerm?: string) {
   const supabase = createClient();
-  // Try hinting the relationship using the foreign key column 'place_id' on the 'reports' table.
+  // Tạm thời loại bỏ report_count để chẩn đoán sự cố tải dữ liệu
   let query = supabase
     .from('places')
-    .select('*, report_count:reports!place_id(count)')
+    .select('*') // Đơn giản hóa select, không lấy report_count nữa
     .order('created_at', { ascending: false });
 
   if (searchTerm) {
@@ -127,10 +127,7 @@ export async function getPlaces(searchTerm?: string) {
     return [];
   }
 
-  return data.map(place => ({
-    ...place,
-    report_count: Array.isArray(place.report_count) && place.report_count.length > 0
-                  ? place.report_count[0]?.count || 0
-                  : 0,
-  }));
+  // Dữ liệu trực tiếp từ bảng 'places' sẽ không có trường 'report_count' từ truy vấn này.
+  // Component PlaceCard sẽ mặc định report_count là 0 nếu nó không được định nghĩa.
+  return data; 
 }
