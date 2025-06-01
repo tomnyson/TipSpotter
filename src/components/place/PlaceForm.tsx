@@ -21,8 +21,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/hooks/use-toast';
 import { addPlaceAction } from '@/lib/actions';
 import { useRouter } from 'next/navigation';
-import { useState, useTransition } from 'react';
+import { useState, useTransition, useEffect, useRef, useCallback } from 'react';
 import { Loader2 } from 'lucide-react';
+import { useDebouncedCallback } from 'use-debounce';
 
 const placeCategories = ['karaoke', 'massage', 'mua sắm', 'nhà hàng'] as const;
 
@@ -47,8 +48,15 @@ const defaultValues: Partial<PlaceFormValues> = {
   note: '',
   has_tip: false,
   tip_amount: 0,
-  category: undefined, // User must select a category
+  category: undefined,
 };
+
+interface NominatimSuggestion {
+  place_id: number;
+  display_name: string;
+  lat: string;
+  lon: string;
+}
 
 export function PlaceForm() {
   const { toast } = useToast();
@@ -56,11 +64,73 @@ export function PlaceForm() {
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
 
+  const [addressSuggestions, setAddressSuggestions] = useState<NominatimSuggestion[]>([]);
+  const [isFetchingAddressSuggestions, setIsFetchingAddressSuggestions] = useState(false);
+  const [showAddressSuggestions, setShowAddressSuggestions] = useState(false);
+  const addressInputContainerRef = useRef<HTMLDivElement>(null);
+
   const form = useForm<PlaceFormValues>({
     resolver: zodResolver(placeFormSchema),
     defaultValues,
     mode: 'onChange',
   });
+
+  const watchedAddress = form.watch('address');
+
+  const fetchAddressSuggestions = useCallback(async (query: string) => {
+    if (!query || query.length < 3) {
+      setAddressSuggestions([]);
+      setShowAddressSuggestions(false);
+      return;
+    }
+    setIsFetchingAddressSuggestions(true);
+    try {
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
+          query
+        )}&format=json&addressdetails=1&limit=5&countrycodes=VN`
+      );
+      if (!response.ok) {
+        throw new Error('Network response was not ok fetching suggestions');
+      }
+      const data = await response.json();
+      setAddressSuggestions(data as NominatimSuggestion[]);
+      setShowAddressSuggestions(data.length > 0);
+    } catch (error) {
+      console.error('Error fetching address suggestions:', error);
+      setAddressSuggestions([]);
+      setShowAddressSuggestions(false);
+    } finally {
+      setIsFetchingAddressSuggestions(false);
+    }
+  }, []);
+
+  const debouncedFetchAddressSuggestions = useDebouncedCallback(fetchAddressSuggestions, 500);
+
+  useEffect(() => {
+    if (watchedAddress && watchedAddress.length >= 3) {
+      debouncedFetchAddressSuggestions(watchedAddress);
+    } else {
+      setAddressSuggestions([]);
+      setShowAddressSuggestions(false);
+    }
+  }, [watchedAddress, debouncedFetchAddressSuggestions]);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        addressInputContainerRef.current &&
+        !addressInputContainerRef.current.contains(event.target as Node)
+      ) {
+        setShowAddressSuggestions(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [addressInputContainerRef]);
+
 
   async function onSubmit(values: PlaceFormValues) {
     setFormError(null);
@@ -72,11 +142,9 @@ export function PlaceForm() {
          formData.append(key, String(value));
       }
     });
-    // Ensure tip_amount is appended even if 0
     if (values.tip_amount !== undefined) {
         formData.set('tip_amount', String(values.tip_amount));
     }
-
 
     startTransition(async () => {
       const result = await addPlaceAction(formData);
@@ -133,10 +201,52 @@ export function PlaceForm() {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Địa Chỉ</FormLabel>
-              <FormControl>
-                <Input placeholder="ví dụ: 123 Đường Chính, Thành phố Bất Kỳ" {...field} />
-              </FormControl>
-              <FormDescription>Địa chỉ thực tế của địa điểm.</FormDescription>
+              <div className="relative" ref={addressInputContainerRef}>
+                <FormControl>
+                  <Input
+                    placeholder="ví dụ: 123 Đường Chính, Thành phố Bất Kỳ"
+                    {...field}
+                    autoComplete="off"
+                    onFocus={() => {
+                      if (field.value && field.value.length >=3 && addressSuggestions.length > 0) {
+                        setShowAddressSuggestions(true);
+                      } else if (field.value && field.value.length >=3) {
+                        debouncedFetchAddressSuggestions(field.value);
+                      }
+                    }}
+                  />
+                </FormControl>
+                {isFetchingAddressSuggestions && (
+                  <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />
+                )}
+                {showAddressSuggestions && addressSuggestions.length > 0 && (
+                  <div className="absolute z-10 mt-1 w-full rounded-md border bg-popover text-popover-foreground shadow-lg max-h-60 overflow-y-auto">
+                    {addressSuggestions.map((suggestion) => (
+                      <div
+                        key={suggestion.place_id}
+                        className="cursor-pointer p-3 hover:bg-accent hover:text-accent-foreground text-sm"
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          form.setValue('address', suggestion.display_name, {
+                            shouldValidate: true,
+                            shouldDirty: true,
+                            shouldTouch: true
+                          });
+                          // Optionally, set location based on suggestion:
+                          // form.setValue('location', `${suggestion.lat}, ${suggestion.lon}`);
+                          setAddressSuggestions([]); 
+                          setShowAddressSuggestions(false);
+                        }}
+                      >
+                        {suggestion.display_name}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <FormDescription>
+                Địa chỉ thực tế của địa điểm. Nhập ít nhất 3 ký tự để xem gợi ý.
+              </FormDescription>
               <FormMessage />
             </FormItem>
           )}
@@ -162,7 +272,7 @@ export function PlaceForm() {
             <FormItem>
               <FormLabel>Số Tiền Boa (tùy chọn)</FormLabel>
               <FormControl>
-                <Input type="number" placeholder="0" {...field} onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))} />
+                <Input type="number" placeholder="0" {...field} onChange={e => field.onChange(e.target.value === '' ? undefined : Number(e.target.value))} />
               </FormControl>
               <FormDescription>Số tiền boa thường nhận được (mặc định là 0 nếu để trống).</FormDescription>
               <FormMessage />
