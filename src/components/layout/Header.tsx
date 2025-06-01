@@ -1,13 +1,14 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Home, PlusCircle } from 'lucide-react';
+import { Home, PlusCircle, Coins } from 'lucide-react';
 
 export default function Header() {
   return (
     <header className="bg-card border-b border-border shadow-sm">
       <div className="container mx-auto px-4 py-3 flex justify-between items-center">
-        <Link href="/" className="text-2xl font-headline font-bold text-primary hover:opacity-80 transition-opacity">
-          TipSpotter
+        <Link href="/" className="text-2xl font-headline font-bold text-primary hover:opacity-80 transition-opacity flex items-center">
+          <Coins className="h-7 w-7 mr-2" />
+          Khám và Tip
         </Link>
         <nav className="flex items-center space-x-2 sm:space-x-4">
           <Button variant="ghost" asChild>
