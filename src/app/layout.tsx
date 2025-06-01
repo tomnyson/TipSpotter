@@ -24,7 +24,7 @@ export default function RootLayout({
       <body className="font-body antialiased min-h-screen flex flex-col">
         <Providers>
           <Header />
-          <main className="flex-grow container mx-auto px-4 py-8">
+          <main className="flex-grow container mx-auto px-4 py-8 bg-card">
             {children}
           </main>
           <Toaster />
