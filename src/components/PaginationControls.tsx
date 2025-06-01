@@ -10,12 +10,16 @@ interface PaginationControlsProps {
   currentPage: number;
   totalPages: number;
   currentQuery?: string;
+  currentLetter?: string;
+  currentCategory?: string;
 }
 
 export function PaginationControls({
   currentPage,
   totalPages,
   currentQuery,
+  currentLetter,
+  currentCategory,
 }: PaginationControlsProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -23,11 +27,25 @@ export function PaginationControls({
   const createPageURL = (pageNumber: number | string) => {
     const params = new URLSearchParams(searchParams);
     params.set('page', pageNumber.toString());
+    
     if (currentQuery) {
       params.set('query', currentQuery);
     } else {
       params.delete('query');
     }
+
+    if (currentLetter) {
+      params.set('letter', currentLetter);
+    } else {
+      params.delete('letter');
+    }
+
+    if (currentCategory) {
+      params.set('category', currentCategory);
+    } else {
+      params.delete('category');
+    }
+    
     return `${pathname}?${params.toString()}`;
   };
 

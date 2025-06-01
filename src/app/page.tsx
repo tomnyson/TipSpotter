@@ -9,28 +9,34 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { headers } from 'next/headers';
 import { PaginationControls } from '@/components/PaginationControls';
+import { AlphabetFilter } from '@/components/AlphabetFilter';
+import { CategoryFilter } from '@/components/CategoryFilter';
 
 const PAGE_SIZE = 6;
 
 async function PlacesList({ 
   query, 
   currentUserIp,
-  currentPage 
+  currentPage,
+  letter,
+  category
 }: { 
   query?: string; 
   currentUserIp?: string;
   currentPage: number;
+  letter?: string;
+  category?: string;
 }) {
-  const { places, totalCount }: PaginatedPlacesResult = await getPlaces(query, currentUserIp, currentPage, PAGE_SIZE);
+  const { places, totalCount }: PaginatedPlacesResult = await getPlaces(query, currentUserIp, currentPage, PAGE_SIZE, letter, category);
 
-  if (places.length === 0 && currentPage === 1) { // Only show no places message if on first page and no results
+  if (places.length === 0 && currentPage === 1) {
     return (
       <div className="text-center py-10">
         <p className="text-xl text-muted-foreground mb-4">
-          {query ? "Không tìm thấy điểm boa nào khớp với tìm kiếm của bạn." : "Không tìm thấy điểm boa nào."}
+          {query || letter || category ? "Không tìm thấy điểm boa nào khớp với bộ lọc của bạn." : "Không tìm thấy điểm boa nào."}
         </p>
-        {query && <p className="text-md text-muted-foreground mb-6">Hãy thử điều chỉnh tìm kiếm của bạn hoặc thêm một điểm mới!</p>}
-        {!query && <p className="text-md text-muted-foreground mb-6">Hãy là người đầu tiên thêm một điểm boa!</p>}
+        {(query || letter || category) && <p className="text-md text-muted-foreground mb-6">Hãy thử điều chỉnh bộ lọc của bạn hoặc thêm một điểm mới!</p>}
+        {!(query || letter || category) && <p className="text-md text-muted-foreground mb-6">Hãy là người đầu tiên thêm một điểm boa!</p>}
         <Button asChild>
           <Link href="/add-place">Thêm Địa Điểm Mới</Link>
         </Button>
@@ -52,6 +58,8 @@ async function PlacesList({
           currentPage={currentPage}
           totalPages={totalPages}
           currentQuery={query}
+          currentLetter={letter}
+          currentCategory={category}
         />
       )}
     </div>
@@ -93,12 +101,16 @@ export default function HomePage({
   searchParams?: {
     query?: string;
     page?: string;
+    letter?: string;
+    category?: string;
   };
 }) {
   const headersList = headers();
   const currentUserIp = headersList.get('x-forwarded-for')?.split(',')[0].trim() || headersList.get('remote-addr') || undefined;
   const currentSearchQuery = searchParams?.query || undefined;
   const currentPage = Number(searchParams?.page) || 1;
+  const currentLetter = searchParams?.letter || undefined;
+  const currentCategory = searchParams?.category || undefined;
 
 
   return (
@@ -115,9 +127,17 @@ export default function HomePage({
       <div className="max-w-xl mx-auto">
         <SearchInput placeholder="Tìm theo tên hoặc địa chỉ..." />
       </div>
+      <AlphabetFilter />
+      <CategoryFilter />
 
-      <Suspense key={currentSearchQuery + currentPage} fallback={<PlacesSkeleton />}>
-        <PlacesList query={currentSearchQuery} currentUserIp={currentUserIp} currentPage={currentPage} /> 
+      <Suspense key={currentSearchQuery + currentPage + currentLetter + currentCategory} fallback={<PlacesSkeleton />}>
+        <PlacesList 
+            query={currentSearchQuery} 
+            currentUserIp={currentUserIp} 
+            currentPage={currentPage} 
+            letter={currentLetter}
+            category={currentCategory}
+        /> 
       </Suspense>
     </div>
   );

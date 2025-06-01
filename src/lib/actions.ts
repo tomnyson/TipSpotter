@@ -60,7 +60,7 @@ export async function addPlaceAction(formData: FormData) {
   }
 
   revalidatePath('/');
-  revalidatePath('/add-place'); // Revalidate add-place in case we want to show a list or something later
+  revalidatePath('/add-place');
   return {
     success: true,
     message: 'Đã thêm địa điểm thành công!',
@@ -145,7 +145,9 @@ export async function getPlaces(
   searchTerm?: string,
   currentUserIp?: string,
   page: number = 1,
-  pageSize: number = 6
+  pageSize: number = 6,
+  letter?: string,
+  selectedCategory?: string
 ): Promise<PaginatedPlacesResult> {
   const supabase = createClient();
   const offset = (page - 1) * pageSize;
@@ -156,6 +158,14 @@ export async function getPlaces(
 
   if (searchTerm) {
     query = query.or(`name.ilike.%${searchTerm}%,address.ilike.%${searchTerm}%`);
+  }
+
+  if (letter) {
+    query = query.ilike('name', `${letter}%`);
+  }
+
+  if (selectedCategory && selectedCategory !== 'tất cả') {
+    query = query.eq('category', selectedCategory);
   }
 
   query = query.order('created_at', { ascending: false }).range(offset, offset + pageSize - 1);
