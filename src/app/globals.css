@@ -4,33 +4,33 @@
 
 @layer base {
   :root {
-    --background: 110 43% 94%; /* #E9F5E7 - Light Green */
-    --foreground: 116 25% 25%; /* Darker Green for text */
+    --background: 110 43% 94%; /* #E9F5E7 - Light Green (as per PRD) */
+    --foreground: 210 17% 21%; /* Dark desaturated blue/gray for text */
 
     --card: 0 0% 100%; /* White */
-    --card-foreground: 116 25% 25%;
+    --card-foreground: 210 17% 21%;
 
     --popover: 0 0% 100%; /* White */
-    --popover-foreground: 116 25% 25%;
+    --popover-foreground: 210 17% 21%;
 
-    --primary: 116 30% 52%; /* #61A95D - Vibrant Green */
-    --primary-foreground: 110 43% 98%; /* Very Light Green/Almost White */
+    --primary: 149.5 100% 34.7%; /* #00B14F - Grab Green */
+    --primary-foreground: 0 0% 100%; /* White */
 
-    --secondary: 110 30% 88%; /* Muted Light Green */
-    --secondary-foreground: 116 25% 25%;
+    --secondary: 149.5 70% 88%; /* Lighter, more desaturated version of primary green */
+    --secondary-foreground: 149.5 100% 20%; /* Darker shade of primary for contrast on secondary */
 
-    --muted: 110 30% 88%; /* Muted Light Green */
-    --muted-foreground: 116 20% 45%; /* Softer Green Text */
+    --muted: 210 40% 96.1%; /* Light gray */
+    --muted-foreground: 210 10% 45%; /* Softer gray text */
 
-    --accent: 216 30% 51%; /* #5D7DA9 - Blue */
+    --accent: 216 30% 51%; /* #5D7DA9 - Blue (as per PRD) */
     --accent-foreground: 0 0% 98%; /* White/Light Gray */
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 110 25% 80%; /* Softer Green Border */
-    --input: 110 25% 88%; /* Light Green Input BG */
-    --ring: 116 30% 52%; /* Primary Green for Ring */
+    --border: 210 20% 88%; /* Light gray border */
+    --input: 210 30% 93%; /* Slightly off-white/very light gray input background */
+    --ring: 149.5 100% 34.7%; /* Primary Grab Green for Ring */
 
     --radius: 0.5rem;
 
@@ -51,33 +51,33 @@
   }
 
   .dark {
-    --background: 116 25% 10%; 
-    --foreground: 110 43% 94%; 
+    --background: 210 15% 10%; /* Dark desaturated blue/gray */
+    --foreground: 210 30% 95%; /* Light color for text */
 
-    --card: 116 25% 15%; 
-    --card-foreground: 110 43% 94%;
+    --card: 210 15% 15%; 
+    --card-foreground: 210 30% 95%;
 
-    --popover: 116 25% 15%;
-    --popover-foreground: 110 43% 94%;
+    --popover: 210 15% 15%;
+    --popover-foreground: 210 30% 95%;
 
-    --primary: 116 30% 52%; 
-    --primary-foreground: 116 25% 10%; 
+    --primary: 149.5 100% 34.7%; /* #00B14F - Grab Green */
+    --primary-foreground: 0 0% 100%; /* White, for contrast on primary */
 
-    --secondary: 116 20% 30%; 
-    --secondary-foreground: 110 43% 94%;
+    --secondary: 149.5 80% 20%; /* Darker, desaturated version of primary green for dark mode */
+    --secondary-foreground: 149.5 80% 80%; /* Lighter text for on dark secondary */
 
-    --muted: 116 20% 30%;
-    --muted-foreground: 110 30% 70%; 
+    --muted: 210 15% 20%;
+    --muted-foreground: 210 15% 65%; 
 
-    --accent: 216 30% 51%; 
+    --accent: 216 40% 58%; /* Blue, slightly brighter for dark mode */
     --accent-foreground: 0 0% 98%;
 
-    --destructive: 0 62.8% 30.6%;
+    --destructive: 0 70% 50%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 116 20% 25%;
-    --input: 116 20% 28%;
-    --ring: 116 30% 52%;
+    --border: 210 15% 25%;
+    --input: 210 15% 18%;
+    --ring: 149.5 100% 34.7%; /* Grab Green for Ring */
     
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
