@@ -99,8 +99,6 @@ export async function reportPlaceAction(placeId: string) {
   }
 
   revalidatePath('/');
-  // Removed revalidatePath(`/places/${placeId}`); as this page doesn't exist
-
   return {
     success: true,
     message: 'Đã báo cáo địa điểm thành công!',
@@ -110,10 +108,9 @@ export async function reportPlaceAction(placeId: string) {
 
 export async function getPlaces(searchTerm?: string) {
   const supabase = createClient();
-  // Temporarily removed report_count to diagnose data loading issue
   let query = supabase
     .from('places')
-    .select('*, report_count:reports!place_id(count)') // Attempting to use place_id for join hint
+    .select('*, report_count:reports(count)') // Using implicit relationship for count
     .order('created_at', { ascending: false });
 
   if (searchTerm) {
