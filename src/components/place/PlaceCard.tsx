@@ -4,9 +4,10 @@
 import type { Place } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { DollarSign, MapPin, FileText, Users, Coins, ListFilter } from 'lucide-react';
+import { DollarSign, MapPin, FileText, Users, Coins, ListFilter, ExternalLink } from 'lucide-react';
 import { ReportButton } from './ReportButton';
 import { useState } from 'react';
+import Link from 'next/link';
 
 interface PlaceCardProps {
   place: Place;
@@ -20,6 +21,14 @@ const capitalizeCategory = (category?: string): string => {
   return category.charAt(0).toUpperCase() + category.slice(1);
 };
 
+const getGoogleMapsLink = (location: string): string => {
+  if (location.startsWith('http://') || location.startsWith('https://')) {
+    return location;
+  }
+  // Assume it's coordinates or a searchable address string
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}`;
+};
+
 
 export function PlaceCard({ place: initialPlace }: PlaceCardProps) {
   const [place, setPlace] = useState(initialPlace);
@@ -31,6 +40,8 @@ export function PlaceCard({ place: initialPlace }: PlaceCardProps) {
       reported_by_current_ip: true, // Also mark as reported by current IP on successful report
     }));
   };
+
+  const mapsLink = getGoogleMapsLink(place.location);
 
   return (
     <Card className="w-full shadow-lg hover:shadow-xl transition-shadow duration-300 ease-in-out flex flex-col">
@@ -52,7 +63,10 @@ export function PlaceCard({ place: initialPlace }: PlaceCardProps) {
       <CardContent className="space-y-3 flex-grow">
         <div>
           <h4 className="text-xs font-semibold text-muted-foreground uppercase mb-1">Chi Tiết Vị Trí</h4>
-          <p className="text-sm break-all">{place.location}</p>
+          <Link href={mapsLink} target="_blank" rel="noopener noreferrer" className="text-sm text-accent hover:underline flex items-center group">
+            {place.location}
+            <ExternalLink className="h-3 w-3 ml-1 opacity-70 group-hover:opacity-100 transition-opacity" />
+          </Link>
         </div>
 
         {place.tip_amount !== undefined && place.tip_amount > 0 && (
