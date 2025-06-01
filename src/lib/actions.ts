@@ -67,6 +67,45 @@ export async function reportPlaceAction(placeId: string) {
   const headersList = headers();
   const ip_address = headersList.get('x-forwarded-for')?.split(',')[0].trim() || headersList.get('remote-addr') || undefined;
 
+  if (!ip_address) {
+    return {
+      success: false,
+      message: 'Không thể xác định địa chỉ IP của bạn để báo cáo.',
+    };
+  }
+
+  // Check if this IP has already reported this place
+  const { data: existingReport, error: checkError } = await supabase
+    .from('reports')
+    .select('id')
+    .eq('place_id', placeId)
+    .eq('ip_address', ip_address)
+    .maybeSingle();
+
+  if (checkError) {
+    let logMessage = 'Supabase error checking existing report.';
+    if (typeof checkError === 'object' && checkError !== null) {
+      const errObj = checkError as any;
+      if (errObj.message) logMessage += ` Message: ${errObj.message}.`;
+      if (errObj.details) logMessage += ` Details: ${errObj.details}.`;
+      if (errObj.hint) logMessage += ` Hint: ${errObj.hint}.`;
+      if (errObj.code) logMessage += ` Code: ${errObj.code}.`;
+    }
+    console.error(logMessage, 'Raw error object for debugging:', checkError);
+    return {
+      success: false,
+      message: 'Lỗi khi kiểm tra báo cáo hiện có. Vui lòng thử lại.',
+    };
+  }
+
+  if (existingReport) {
+    return {
+      success: false,
+      message: 'Bạn đã xác nhận điểm boa này từ IP này rồi.',
+    };
+  }
+
+  // If no existing report, proceed to insert
   const { data, error } = await supabase
     .from('reports')
     .insert([{ place_id: placeId, ip_address }])
@@ -90,7 +129,6 @@ export async function reportPlaceAction(placeId: string) {
   }
 
   revalidatePath('/');
-  // No revalidatePath('/places') as it does not exist
   return {
     success: true,
     message: 'Đã báo cáo địa điểm thành công!',
@@ -100,7 +138,7 @@ export async function reportPlaceAction(placeId: string) {
 
 export async function getPlaces(searchTerm?: string, currentUserIp?: string) {
   const supabase = createClient();
-  // Using the alternative hint 'place_reports!fk_place(count)' from PGRST201 error.
+  
   let query = supabase
     .from('places')
     .select('*, report_count:place_reports!fk_place(count)');

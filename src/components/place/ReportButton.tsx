@@ -20,6 +20,7 @@ export function ReportButton({ placeId, initialReportCount, onReportSuccess, ini
   // Initialize 'reported' state based on whether the IP has already reported this place
   const [reported, setReported] = useState(initiallyReported || false);
 
+  //
   // If initiallyReported prop changes (e.g. parent component re-renders with new data), update state
   useEffect(() => {
     setReported(initiallyReported || false);
