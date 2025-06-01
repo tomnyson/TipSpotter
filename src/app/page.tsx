@@ -124,11 +124,15 @@ export default function HomePage({
         </p>
       </div>
       
-      <div className="max-w-xl mx-auto">
-        <SearchInput placeholder="Tìm theo tên hoặc địa chỉ..." />
+      <div className="flex flex-col sm:flex-row gap-4 items-center max-w-3xl mx-auto">
+        <div className="w-full sm:flex-grow">
+          <SearchInput placeholder="Tìm theo tên hoặc địa chỉ..." />
+        </div>
+        <div className="w-full sm:w-auto sm:min-w-[200px]">
+          <CategoryFilter />
+        </div>
       </div>
       <AlphabetFilter />
-      <CategoryFilter />
 
       <Suspense key={currentSearchQuery + currentPage + currentLetter + currentCategory} fallback={<PlacesSkeleton />}>
         <PlacesList 

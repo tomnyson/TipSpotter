@@ -32,7 +32,7 @@ export function CategoryFilter() {
   };
 
   return (
-    <div className="my-4 max-w-xs mx-auto">
+    <div className="w-full">
       <Select onValueChange={handleCategoryChange} value={currentCategory}>
         <SelectTrigger className="w-full">
           <SelectValue placeholder="Lọc theo danh mục" />
