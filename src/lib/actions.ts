@@ -76,7 +76,7 @@ export async function reportPlaceAction(placeId: string) {
 
   // Check if this IP has already reported this place
   const { data: existingReport, error: checkError } = await supabase
-    .from('reports')
+    .from('place_reports') // Changed from 'reports'
     .select('id')
     .eq('place_id', placeId)
     .eq('ip_address', ip_address)
@@ -107,7 +107,7 @@ export async function reportPlaceAction(placeId: string) {
 
   // If no existing report, proceed to insert
   const { data, error } = await supabase
-    .from('reports')
+    .from('place_reports') // Changed from 'reports'
     .insert([{ place_id: placeId, ip_address }])
     .select()
     .single();
@@ -141,7 +141,11 @@ export async function getPlaces(searchTerm?: string, currentUserIp?: string) {
   
   let query = supabase
     .from('places')
-    .select('*, report_count:place_reports!fk_place(count)');
+    // The PGRST201 error suggested place_reports!fk_place or place_reports!place_reports_place_id_fkey
+    // Let's try place_reports!fk_place as it's shorter. If this fails, the other one can be tried.
+    // Make sure the actual foreign key column in 'place_reports' table that refers to 'places.id' is correctly indexed.
+    // And ensure the schema is reloaded in Supabase dashboard.
+    .select('*, report_count:place_reports!place_reports_place_id_fkey(count)'); // Changed from 'reports!fk_place(count)'
 
 
   if (searchTerm) {
@@ -168,7 +172,7 @@ export async function getPlaces(searchTerm?: string, currentUserIp?: string) {
   if (currentUserIp && placesData.length > 0) {
     const placeIds = placesData.map(p => p.id);
     const { data: ipReports, error: ipReportsError } = await supabase
-      .from('reports') 
+      .from('place_reports')  // Changed from 'reports'
       .select('place_id')
       .eq('ip_address', currentUserIp)
       .in('place_id', placeIds);
@@ -186,3 +190,4 @@ export async function getPlaces(searchTerm?: string, currentUserIp?: string) {
     reported_by_current_ip: reportedPlaceIdsByCurrentIp.includes(item.id),
   }));
 }
+
