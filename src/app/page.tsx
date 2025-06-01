@@ -117,7 +117,7 @@ export default function HomePage({
     <div className="space-y-8">
       <div className="text-center">
         <h1 className="text-3xl sm:text-4xl font-headline font-bold text-primary mb-2">
-          Chào mừng đến với TipSpotter!
+          Khám phá những nơi có tiền tip cho tài xế
         </h1>
         <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
           Tìm và xác minh những nơi có tiền boa. Tìm kiếm theo tên hoặc khu vực để bắt đầu.
