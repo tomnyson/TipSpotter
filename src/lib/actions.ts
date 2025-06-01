@@ -13,6 +13,10 @@ const placeSchema = z.object({
   location: z.string().min(5, 'Vị trí phải dài ít nhất 5 ký tự (ví dụ: liên kết Google Maps hoặc tọa độ).'),
   note: z.string().optional(),
   has_tip: z.boolean(),
+  tip_amount: z.coerce.number().min(0, 'Số tiền boa phải là số không âm.').optional().default(0),
+  category: z.enum(['karaoke', 'massage', 'mua sắm', 'nhà hàng'], {
+    required_error: 'Vui lòng chọn một danh mục.',
+  }),
 });
 
 export async function addPlaceAction(formData: FormData) {
@@ -24,6 +28,8 @@ export async function addPlaceAction(formData: FormData) {
     location: formData.get('location'),
     note: formData.get('note') || undefined,
     has_tip: formData.get('has_tip') === 'on',
+    tip_amount: formData.get('tip_amount') ? Number(formData.get('tip_amount')) : 0,
+    category: formData.get('category'),
   };
 
   const validationResult = placeSchema.safeParse(rawFormData);
@@ -54,6 +60,7 @@ export async function addPlaceAction(formData: FormData) {
   }
 
   revalidatePath('/');
+  revalidatePath('/add-place'); // Revalidate add-place in case we want to show a list or something later
   return {
     success: true,
     message: 'Đã thêm địa điểm thành công!',
@@ -135,7 +142,7 @@ export async function reportPlaceAction(placeId: string) {
 }
 
 export async function getPlaces(
-  searchTerm?: string, 
+  searchTerm?: string,
   currentUserIp?: string,
   page: number = 1,
   pageSize: number = 6
@@ -147,13 +154,12 @@ export async function getPlaces(
     .from('places')
     .select('*, report_count:place_reports!place_reports_place_id_fkey(count)', { count: 'exact' });
 
-
   if (searchTerm) {
     query = query.or(`name.ilike.%${searchTerm}%,address.ilike.%${searchTerm}%`);
   }
 
   query = query.order('created_at', { ascending: false }).range(offset, offset + pageSize - 1);
-  
+
   const { data: placesData, error: placesError, count: totalCount } = await query;
 
   if (placesError) {
@@ -168,7 +174,7 @@ export async function getPlaces(
     console.error(logMessage, 'Raw error object for debugging:', placesError);
     return { places: [], totalCount: 0 };
   }
-  
+
   if (!placesData) return { places: [], totalCount: 0 };
 
   let reportedPlaceIdsByCurrentIp: string[] = [];
@@ -186,7 +192,7 @@ export async function getPlaces(
       reportedPlaceIdsByCurrentIp = ipReports.map(r => r.place_id);
     }
   }
-  
+
   const processedPlaces: Place[] = placesData.map(item => ({
     ...item,
     report_count: (item.report_count as unknown as [{count: number}])?.[0]?.count || 0,

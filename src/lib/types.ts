@@ -9,6 +9,8 @@ export interface Place {
   created_at: string;
   report_count?: number; // Added for displaying report counts
   reported_by_current_ip?: boolean; // Added to track if current IP reported this
+  tip_amount?: number; // New field for tip amount
+  category?: string; // New field for category
 }
 
 export interface PaginatedPlacesResult {

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -16,11 +17,14 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { addPlaceAction } from '@/lib/actions';
-import { useRouter } from 'next/navigation'; 
-import { useState, useTransition } from 'react'; 
+import { useRouter } from 'next/navigation';
+import { useState, useTransition } from 'react';
 import { Loader2 } from 'lucide-react';
+
+const placeCategories = ['karaoke', 'massage', 'mua sắm', 'nhà hàng'] as const;
 
 const placeFormSchema = z.object({
   name: z.string().min(3, 'Tên phải dài ít nhất 3 ký tự.'),
@@ -28,6 +32,10 @@ const placeFormSchema = z.object({
   location: z.string().min(5, 'Vị trí phải dài ít nhất 5 ký tự (ví dụ: liên kết Google Maps hoặc tọa độ).'),
   note: z.string().optional(),
   has_tip: z.boolean().default(false),
+  tip_amount: z.coerce.number({invalid_type_error: 'Số tiền boa phải là một số.'}).min(0, 'Số tiền boa phải là số không âm.').optional().default(0),
+  category: z.enum(placeCategories, {
+    required_error: 'Vui lòng chọn một danh mục.',
+  }),
 });
 
 type PlaceFormValues = z.infer<typeof placeFormSchema>;
@@ -38,6 +46,8 @@ const defaultValues: Partial<PlaceFormValues> = {
   location: '',
   note: '',
   has_tip: false,
+  tip_amount: 0,
+  category: undefined, // User must select a category
 };
 
 export function PlaceForm() {
@@ -59,9 +69,14 @@ export function PlaceForm() {
       if (typeof value === 'boolean') {
         formData.append(key, value ? 'on' : '');
       } else if (value !== undefined && value !== null) {
-        formData.append(key, String(value));
+         formData.append(key, String(value));
       }
     });
+    // Ensure tip_amount is appended even if 0
+    if (values.tip_amount !== undefined) {
+        formData.set('tip_amount', String(values.tip_amount));
+    }
+
 
     startTransition(async () => {
       const result = await addPlaceAction(formData);
@@ -71,7 +86,7 @@ export function PlaceForm() {
           description: result.message || 'Đã thêm địa điểm thành công.',
         });
         form.reset();
-        router.push('/'); 
+        router.push('/');
       } else {
         setFormError(result.message || 'Đã xảy ra lỗi không mong muốn.');
         if (result.errors) {
@@ -131,6 +146,45 @@ export function PlaceForm() {
                 <Input placeholder="ví dụ: https://maps.app.goo.gl/..." {...field} />
               </FormControl>
               <FormDescription>Một liên kết Google Maps hoặc tọa độ vĩ độ,kinh độ.</FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="tip_amount"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Số Tiền Boa (tùy chọn)</FormLabel>
+              <FormControl>
+                <Input type="number" placeholder="0" {...field} onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))} />
+              </FormControl>
+              <FormDescription>Số tiền boa thường nhận được (mặc định là 0 nếu để trống).</FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="category"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Danh Mục</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Chọn một danh mục" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {placeCategories.map(category => (
+                    <SelectItem key={category} value={category}>
+                      {category.charAt(0).toUpperCase() + category.slice(1).replace('mua sắm', 'Mua sắm')}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FormDescription>Chọn danh mục cho địa điểm này.</FormDescription>
               <FormMessage />
             </FormItem>
           )}
