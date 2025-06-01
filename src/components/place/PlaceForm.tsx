@@ -232,8 +232,11 @@ export function PlaceForm() {
                             shouldDirty: true,
                             shouldTouch: true
                           });
-                          // Optionally, set location based on suggestion:
-                          // form.setValue('location', `${suggestion.lat}, ${suggestion.lon}`);
+                          form.setValue('location', `${suggestion.lat}, ${suggestion.lon}`, {
+                            shouldValidate: true,
+                            shouldDirty: true,
+                            shouldTouch: true
+                          });
                           setAddressSuggestions([]); 
                           setShowAddressSuggestions(false);
                         }}
