@@ -10,7 +10,7 @@ import { headers } from 'next/headers';
 const placeSchema = z.object({
   name: z.string().min(3, 'Tên phải dài ít nhất 3 ký tự'),
   address: z.string().min(5, 'Địa chỉ phải dài ít nhất 5 ký tự'),
-  location: z.string().min(5, 'Vị trí phải dài ít nhất 5 ký tự (ví dụ: liên kết Google Maps hoặc tọa độ)'),
+  location: z.string().min(5, 'Vị trí phải dài ít nhất 5 ký tự (ví dụ: liên kết Google Maps hoặc tọa độ).'),
   note: z.string().optional(),
   has_tip: z.boolean(),
 });
@@ -94,9 +94,11 @@ export async function reportPlaceAction(placeId: string) {
 
 export async function getPlaces(searchTerm?: string) {
   const supabase = createClient();
+  // Attempt to use an explicit foreign key constraint name.
+  // PostgreSQL typically names this constraint 'reports_place_id_fkey' by default.
   let query = supabase
     .from('places')
-    .select('*, report_count:reports(count)')
+    .select('*, report_count:reports!reports_place_id_fkey(count)') 
     .order('created_at', { ascending: false });
 
   if (searchTerm) {
@@ -128,6 +130,10 @@ export async function getPlaces(searchTerm?: string) {
   
   return data.map(place => ({
     ...place,
-    report_count: Array.isArray(place.report_count) ? place.report_count[0]?.count || 0 : 0,
+    // The structure of report_count from Supabase is an array with a single object: [{ count: N }]
+    report_count: Array.isArray(place.report_count) && place.report_count.length > 0 
+                  ? place.report_count[0]?.count || 0 
+                  : 0,
   }));
 }
+
