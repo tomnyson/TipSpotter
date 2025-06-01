@@ -1,3 +1,4 @@
+
 export interface Place {
   id: string;
   name: string;
@@ -7,6 +8,7 @@ export interface Place {
   has_tip: boolean;
   created_at: string;
   report_count?: number; // Added for displaying report counts
+  reported_by_current_ip?: boolean; // Added to track if current IP reported this
 }
 
 export interface Report {
@@ -16,4 +18,4 @@ export interface Report {
   created_at: string;
 }
 
-export type PlaceInsert = Omit<Place, 'id' | 'created_at' | 'report_count'>;
+export type PlaceInsert = Omit<Place, 'id' | 'created_at' | 'report_count' | 'reported_by_current_ip'>;

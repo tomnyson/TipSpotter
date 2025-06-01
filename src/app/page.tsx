@@ -7,9 +7,10 @@ import { Suspense } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+import { headers } from 'next/headers'; // Added import
 
-async function PlacesList({ query }: { query?: string }) {
-  const places: Place[] = await getPlaces(query);
+async function PlacesList({ query, currentUserIp }: { query?: string, currentUserIp?: string }) { // Added currentUserIp
+  const places: Place[] = await getPlaces(query, currentUserIp); // Pass currentUserIp
 
   if (places.length === 0) {
     return (
@@ -65,15 +66,16 @@ function CardSkeleton() {
 
 
 export default function HomePage({
-  searchParams, // searchParams is still available if other components need it or for the SearchInput default value
+  searchParams,
 }: {
   searchParams?: {
     query?: string;
   };
 }) {
-  // The PlacesList below will be called without a query prop, so it always fetches all places.
-  // The SearchInput component will still update the URL's 'query' parameter.
-  // const currentSearchQuery = searchParams?.query || undefined;
+  const headersList = headers();
+  const currentUserIp = headersList.get('x-forwarded-for')?.split(',')[0].trim() || headersList.get('remote-addr') || undefined;
+  const currentSearchQuery = searchParams?.query || undefined;
+
 
   return (
     <div className="space-y-8">
@@ -91,12 +93,7 @@ export default function HomePage({
       </div>
 
       <Suspense fallback={<PlacesSkeleton />}>
-        {/* 
-          PlacesList is called without the 'query' prop.
-          This means its 'query' argument will be undefined, 
-          and getPlaces(undefined) will fetch all places.
-        */}
-        <PlacesList /> 
+        <PlacesList query={currentSearchQuery} currentUserIp={currentUserIp} /> 
       </Suspense>
     </div>
   );

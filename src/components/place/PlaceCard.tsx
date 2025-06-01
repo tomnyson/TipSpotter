@@ -1,3 +1,4 @@
+
 'use client'; // Make this a client component to handle state for report count
 
 import type { Place } from '@/lib/types';
@@ -18,6 +19,7 @@ export function PlaceCard({ place: initialPlace }: PlaceCardProps) {
     setPlace(prevPlace => ({
       ...prevPlace,
       report_count: (prevPlace.report_count || 0) + 1,
+      reported_by_current_ip: true, // Also mark as reported by current IP on successful report
     }));
   };
   
@@ -60,7 +62,12 @@ export function PlaceCard({ place: initialPlace }: PlaceCardProps) {
         </div>
       </CardContent>
       <CardFooter>
-        <ReportButton placeId={place.id} initialReportCount={place.report_count || 0} onReportSuccess={handleReportSuccess} />
+        <ReportButton 
+          placeId={place.id} 
+          initialReportCount={place.report_count || 0} 
+          onReportSuccess={handleReportSuccess}
+          initiallyReported={place.reported_by_current_ip || false} // Pass initial reported state
+        />
       </CardFooter>
     </Card>
   );
