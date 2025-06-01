@@ -4,7 +4,7 @@
 import type { Place } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { DollarSign, MapPin, FileText, Users, Coins, ListFilter, ExternalLink } from 'lucide-react';
+import { DollarSign, MapPin, FileText, Users, Coins, ListFilter, Map as MapIcon } from 'lucide-react';
 import { ReportButton } from './ReportButton';
 import { useState } from 'react';
 import Link from 'next/link';
@@ -64,8 +64,8 @@ export function PlaceCard({ place: initialPlace }: PlaceCardProps) {
         <div>
           <h4 className="text-xs font-semibold text-muted-foreground uppercase mb-1">Chi Tiết Vị Trí</h4>
           <Link href={mapsLink} target="_blank" rel="noopener noreferrer" className="text-sm text-accent hover:underline flex items-center group">
-            {place.location}
-            <ExternalLink className="h-3 w-3 ml-1 opacity-70 group-hover:opacity-100 transition-opacity" />
+            <MapIcon className="h-4 w-4 mr-1 text-accent flex-shrink-0 group-hover:text-accent-foreground transition-colors" />
+            xem đường đi
           </Link>
         </div>
 
