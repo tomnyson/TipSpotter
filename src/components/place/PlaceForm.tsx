@@ -105,6 +105,11 @@ export function PlaceForm() {
     });
   }
 
+  const capitalizeFormCategory = (category: string): string => {
+    if (category.toLowerCase() === 'mua sắm') return 'Mua sắm';
+    return category.charAt(0).toUpperCase() + category.slice(1);
+  };
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 max-w-2xl mx-auto">
@@ -179,7 +184,7 @@ export function PlaceForm() {
                 <SelectContent>
                   {placeCategories.map(category => (
                     <SelectItem key={category} value={category}>
-                      {category.charAt(0).toUpperCase() + category.slice(1).replace('mua sắm', 'Mua sắm')}
+                      {capitalizeFormCategory(category)}
                     </SelectItem>
                   ))}
                 </SelectContent>
