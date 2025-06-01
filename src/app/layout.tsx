@@ -1,8 +1,10 @@
+
 import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
-import Header from '@/components/layout/Header'; // Added Header import
-import { Providers } from '@/components/Providers'; // Added Providers import
+import Header from '@/components/layout/Header';
+import Footer from '@/components/layout/Footer'; // Added Footer import
+import { Providers } from '@/components/Providers';
 
 export const metadata: Metadata = {
   title: 'TipSpotter',
@@ -28,6 +30,7 @@ export default function RootLayout({
             {children}
           </main>
           <Toaster />
+          <Footer />
         </Providers>
       </body>
     </html>
