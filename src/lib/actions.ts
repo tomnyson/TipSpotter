@@ -4,7 +4,7 @@
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
-import type { PlaceInsert } from './types';
+import type { PlaceInsert, Place, PaginatedPlacesResult } from './types';
 import { headers } from 'next/headers';
 
 const placeSchema = z.object({
@@ -74,9 +74,8 @@ export async function reportPlaceAction(placeId: string) {
     };
   }
 
-  // Check if this IP has already reported this place
   const { data: existingReport, error: checkError } = await supabase
-    .from('place_reports') // Changed from 'reports'
+    .from('place_reports')
     .select('id')
     .eq('place_id', placeId)
     .eq('ip_address', ip_address)
@@ -84,7 +83,7 @@ export async function reportPlaceAction(placeId: string) {
 
   if (checkError) {
     let logMessage = 'Supabase error checking existing report.';
-    if (typeof checkError === 'object' && checkError !== null) {
+     if (typeof checkError === 'object' && checkError !== null) {
       const errObj = checkError as any;
       if (errObj.message) logMessage += ` Message: ${errObj.message}.`;
       if (errObj.details) logMessage += ` Details: ${errObj.details}.`;
@@ -105,9 +104,8 @@ export async function reportPlaceAction(placeId: string) {
     };
   }
 
-  // If no existing report, proceed to insert
   const { data, error } = await supabase
-    .from('place_reports') // Changed from 'reports'
+    .from('place_reports')
     .insert([{ place_id: placeId, ip_address }])
     .select()
     .single();
@@ -136,23 +134,27 @@ export async function reportPlaceAction(placeId: string) {
   };
 }
 
-export async function getPlaces(searchTerm?: string, currentUserIp?: string) {
+export async function getPlaces(
+  searchTerm?: string, 
+  currentUserIp?: string,
+  page: number = 1,
+  pageSize: number = 6
+): Promise<PaginatedPlacesResult> {
   const supabase = createClient();
-  
+  const offset = (page - 1) * pageSize;
+
   let query = supabase
     .from('places')
-    // The PGRST201 error suggested place_reports!fk_place or place_reports!place_reports_place_id_fkey
-    // Let's try place_reports!fk_place as it's shorter. If this fails, the other one can be tried.
-    // Make sure the actual foreign key column in 'place_reports' table that refers to 'places.id' is correctly indexed.
-    // And ensure the schema is reloaded in Supabase dashboard.
-    .select('*, report_count:place_reports!place_reports_place_id_fkey(count)'); // Changed from 'reports!fk_place(count)'
+    .select('*, report_count:place_reports!place_reports_place_id_fkey(count)', { count: 'exact' });
 
 
   if (searchTerm) {
     query = query.or(`name.ilike.%${searchTerm}%,address.ilike.%${searchTerm}%`);
   }
 
-  const { data: placesData, error: placesError } = await query;
+  query = query.order('created_at', { ascending: false }).range(offset, offset + pageSize - 1);
+  
+  const { data: placesData, error: placesError, count: totalCount } = await query;
 
   if (placesError) {
     let logMessage = 'Error fetching places from Supabase.';
@@ -164,15 +166,16 @@ export async function getPlaces(searchTerm?: string, currentUserIp?: string) {
       if (errObj.code) logMessage += ` Code: ${errObj.code}.`;
     }
     console.error(logMessage, 'Raw error object for debugging:', placesError);
-    return [];
+    return { places: [], totalCount: 0 };
   }
-  if (!placesData) return [];
+  
+  if (!placesData) return { places: [], totalCount: 0 };
 
   let reportedPlaceIdsByCurrentIp: string[] = [];
   if (currentUserIp && placesData.length > 0) {
     const placeIds = placesData.map(p => p.id);
     const { data: ipReports, error: ipReportsError } = await supabase
-      .from('place_reports')  // Changed from 'reports'
+      .from('place_reports')
       .select('place_id')
       .eq('ip_address', currentUserIp)
       .in('place_id', placeIds);
@@ -183,11 +186,12 @@ export async function getPlaces(searchTerm?: string, currentUserIp?: string) {
       reportedPlaceIdsByCurrentIp = ipReports.map(r => r.place_id);
     }
   }
-
-  return placesData.map(item => ({
+  
+  const processedPlaces: Place[] = placesData.map(item => ({
     ...item,
     report_count: (item.report_count as unknown as [{count: number}])?.[0]?.count || 0,
     reported_by_current_ip: reportedPlaceIdsByCurrentIp.includes(item.id),
   }));
-}
 
+  return { places: processedPlaces, totalCount: totalCount || 0 };
+}

@@ -1,18 +1,29 @@
 
 import { getPlaces } from '@/lib/actions';
-import type { Place } from '@/lib/types';
+import type { Place, PaginatedPlacesResult } from '@/lib/types';
 import { PlaceCard } from '@/components/place/PlaceCard';
 import { SearchInput } from '@/components/SearchInput';
 import { Suspense } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { headers } from 'next/headers'; // Added import
+import { headers } from 'next/headers';
+import { PaginationControls } from '@/components/PaginationControls';
 
-async function PlacesList({ query, currentUserIp }: { query?: string, currentUserIp?: string }) { // Added currentUserIp
-  const places: Place[] = await getPlaces(query, currentUserIp); // Pass currentUserIp
+const PAGE_SIZE = 6;
 
-  if (places.length === 0) {
+async function PlacesList({ 
+  query, 
+  currentUserIp,
+  currentPage 
+}: { 
+  query?: string; 
+  currentUserIp?: string;
+  currentPage: number;
+}) {
+  const { places, totalCount }: PaginatedPlacesResult = await getPlaces(query, currentUserIp, currentPage, PAGE_SIZE);
+
+  if (places.length === 0 && currentPage === 1) { // Only show no places message if on first page and no results
     return (
       <div className="text-center py-10">
         <p className="text-xl text-muted-foreground mb-4">
@@ -26,12 +37,23 @@ async function PlacesList({ query, currentUserIp }: { query?: string, currentUse
       </div>
     );
   }
+  
+  const totalPages = Math.ceil(totalCount / PAGE_SIZE);
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      {places.map((place) => (
-        <PlaceCard key={place.id} place={place} />
-      ))}
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {places.map((place) => (
+          <PlaceCard key={place.id} place={place} />
+        ))}
+      </div>
+      {totalPages > 1 && (
+        <PaginationControls
+          currentPage={currentPage}
+          totalPages={totalPages}
+          currentQuery={query}
+        />
+      )}
     </div>
   );
 }
@@ -39,7 +61,7 @@ async function PlacesList({ query, currentUserIp }: { query?: string, currentUse
 function PlacesSkeleton() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      {[...Array(6)].map((_, i) => (
+      {[...Array(PAGE_SIZE)].map((_, i) => (
         <CardSkeleton key={i} />
       ))}
     </div>
@@ -70,11 +92,13 @@ export default function HomePage({
 }: {
   searchParams?: {
     query?: string;
+    page?: string;
   };
 }) {
   const headersList = headers();
   const currentUserIp = headersList.get('x-forwarded-for')?.split(',')[0].trim() || headersList.get('remote-addr') || undefined;
   const currentSearchQuery = searchParams?.query || undefined;
+  const currentPage = Number(searchParams?.page) || 1;
 
 
   return (
@@ -92,8 +116,8 @@ export default function HomePage({
         <SearchInput placeholder="Tìm theo tên hoặc địa chỉ..." />
       </div>
 
-      <Suspense fallback={<PlacesSkeleton />}>
-        <PlacesList query={currentSearchQuery} currentUserIp={currentUserIp} /> 
+      <Suspense key={currentSearchQuery + currentPage} fallback={<PlacesSkeleton />}>
+        <PlacesList query={currentSearchQuery} currentUserIp={currentUserIp} currentPage={currentPage} /> 
       </Suspense>
     </div>
   );
