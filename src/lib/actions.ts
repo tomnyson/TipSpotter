@@ -67,9 +67,6 @@ export async function reportPlaceAction(placeId: string) {
   const headersList = headers();
   const ip_address = headersList.get('x-forwarded-for')?.split(',')[0].trim() || headersList.get('remote-addr') || undefined;
 
-  // It's good practice to have a unique constraint on (place_id, ip_address) in the 'reports' table
-  // to truly enforce "1 IP per report". This action will attempt an insert;
-  // if the constraint exists and is violated, Supabase will return an error.
   const { data, error } = await supabase
     .from('reports')
     .insert([{ place_id: placeId, ip_address }])
@@ -86,13 +83,6 @@ export async function reportPlaceAction(placeId: string) {
       if (errObj.code) logMessage += ` Code: ${errObj.code}.`;
     }
     console.error(logMessage, 'Raw error object for debugging:', error);
-    // Check for unique violation code (e.g., '23505' for PostgreSQL) if you add the constraint
-    // if (error.code === '23505') {
-    //   return {
-    //     success: false, // Or true, depending on how you want to handle "already reported"
-    //     message: 'Địa điểm này đã được bạn báo cáo trước đó.',
-    //   };
-    // }
     return {
       success: false,
       message: error.message || 'Không thể báo cáo địa điểm. Vui lòng thử lại.',
@@ -100,6 +90,7 @@ export async function reportPlaceAction(placeId: string) {
   }
 
   revalidatePath('/');
+  // No revalidatePath('/places') as it does not exist
   return {
     success: true,
     message: 'Đã báo cáo địa điểm thành công!',
@@ -109,15 +100,10 @@ export async function reportPlaceAction(placeId: string) {
 
 export async function getPlaces(searchTerm?: string, currentUserIp?: string) {
   const supabase = createClient();
-  // Using 'place_reports!place_reports_place_id_fkey(count)' for report_count
-  // based on previous Supabase error hints (PGRST201).
-  // Ensure this relationship name is what PostgREST expects for your schema.
-  // If your actual table is 'reports' and FK is 'reports_place_id_fkey',
-  // you might eventually use 'reports!reports_place_id_fkey(count)'
-  // after schema cache reloads and verifications.
+  // Using the alternative hint 'place_reports!fk_place(count)' from PGRST201 error.
   let query = supabase
     .from('places')
-    .select('*, report_count:place_reports!place_reports_place_id_fkey(count)');
+    .select('*, report_count:place_reports!fk_place(count)');
 
 
   if (searchTerm) {
@@ -144,14 +130,13 @@ export async function getPlaces(searchTerm?: string, currentUserIp?: string) {
   if (currentUserIp && placesData.length > 0) {
     const placeIds = placesData.map(p => p.id);
     const { data: ipReports, error: ipReportsError } = await supabase
-      .from('reports') // Querying the actual 'reports' table here
+      .from('reports') 
       .select('place_id')
       .eq('ip_address', currentUserIp)
       .in('place_id', placeIds);
 
     if (ipReportsError) {
       console.error('Error fetching IP-specific reports:', ipReportsError.message);
-      // Proceed without IP-specific reported status, or handle error more explicitly
     } else if (ipReports) {
       reportedPlaceIdsByCurrentIp = ipReports.map(r => r.place_id);
     }
@@ -159,7 +144,6 @@ export async function getPlaces(searchTerm?: string, currentUserIp?: string) {
 
   return placesData.map(item => ({
     ...item,
-    // Ensure report_count is correctly parsed. The structure might be an array with one object.
     report_count: (item.report_count as unknown as [{count: number}])?.[0]?.count || 0,
     reported_by_current_ip: reportedPlaceIdsByCurrentIp.includes(item.id),
   }));
