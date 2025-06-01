@@ -1,3 +1,4 @@
+
 import { getPlaces } from '@/lib/actions';
 import type { Place } from '@/lib/types';
 import { PlaceCard } from '@/components/place/PlaceCard';
@@ -13,7 +14,9 @@ async function PlacesList({ query }: { query?: string }) {
   if (places.length === 0) {
     return (
       <div className="text-center py-10">
-        <p className="text-xl text-muted-foreground mb-4">Không tìm thấy điểm boa nào.</p>
+        <p className="text-xl text-muted-foreground mb-4">
+          {query ? "Không tìm thấy điểm boa nào khớp với tìm kiếm của bạn." : "Không tìm thấy điểm boa nào."}
+        </p>
         {query && <p className="text-md text-muted-foreground mb-6">Hãy thử điều chỉnh tìm kiếm của bạn hoặc thêm một điểm mới!</p>}
         {!query && <p className="text-md text-muted-foreground mb-6">Hãy là người đầu tiên thêm một điểm boa!</p>}
         <Button asChild>
@@ -62,13 +65,15 @@ function CardSkeleton() {
 
 
 export default function HomePage({
-  searchParams,
+  searchParams, // searchParams is still available if other components need it or for the SearchInput default value
 }: {
   searchParams?: {
     query?: string;
   };
 }) {
-  const query = searchParams?.query || undefined;
+  // The PlacesList below will be called without a query prop, so it always fetches all places.
+  // The SearchInput component will still update the URL's 'query' parameter.
+  // const currentSearchQuery = searchParams?.query || undefined;
 
   return (
     <div className="space-y-8">
@@ -86,7 +91,12 @@ export default function HomePage({
       </div>
 
       <Suspense fallback={<PlacesSkeleton />}>
-        <PlacesList query={query} />
+        {/* 
+          PlacesList is called without the 'query' prop.
+          This means its 'query' argument will be undefined, 
+          and getPlaces(undefined) will fetch all places.
+        */}
+        <PlacesList /> 
       </Suspense>
     </div>
   );
