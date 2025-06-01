@@ -54,7 +54,6 @@ export async function addPlaceAction(formData: FormData) {
   }
 
   revalidatePath('/');
-  revalidatePath('/add-place');
   return {
     success: true,
     message: 'Đã thêm địa điểm thành công!',
@@ -108,10 +107,13 @@ export async function reportPlaceAction(placeId: string) {
 
 export async function getPlaces(searchTerm?: string) {
   const supabase = createClient();
+  // Use the explicit hint from the PGRST201 error.
+  // It seems Supabase is referring to the relationship as 'place_reports'
+  // and suggests using 'place_reports!place_reports_place_id_fkey' for disambiguation.
+  // We also need to ensure we're getting a count and aliasing it to `report_count`.
   let query = supabase
     .from('places')
-    .select('*, report_count:reports(count)') // Using implicit relationship for count
-    .order('created_at', { ascending: false });
+    .select('*, report_count:place_reports!place_reports_place_id_fkey(count)');
 
   if (searchTerm) {
     query = query.or(`name.ilike.%${searchTerm}%,address.ilike.%${searchTerm}%`);
@@ -139,5 +141,10 @@ export async function getPlaces(searchTerm?: string) {
     console.error(logMessage, 'Raw error object for debugging:', error);
     return [];
   }
-  return data || [];
+  // Map data to ensure report_count is a number, handling potential nulls from count
+  return data?.map(item => ({
+    ...item,
+    report_count: (item.report_count as unknown as [{count: number}])?.[0]?.count || 0,
+  })) || [];
 }
+
